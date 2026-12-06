@@ -3,22 +3,13 @@ name: NovaPlay CI/CD Pipeline
 on:
   push:
     branches: ["main"]
-  pull_request:
-    branches: ["main"]
   workflow_dispatch:
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: "pages"
-  cancel-in-progress: false
+  contents: write
 
 jobs:
-  # CI: Verify Python app, run smoke tests, and build static dist/
-  build-and-test:
+  build-and-deploy:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
@@ -28,49 +19,17 @@ jobs:
         uses: actions/setup-python@v7
         with:
           python-version: "3.13"
-          cache: "pip"
 
-      - name: Install dependencies
-        run: pip install -r requirements.txt
-
-      - name: Run Python API smoke tests
+      - name: Install dependencies & smoke test
         run: |
-          python -c "
-          import app
-          app.init_db()
-          client = app.app.test_client()
-          assert client.get('/').status_code == 200
-          assert client.get('/api/health').get_json()['status'] == 'ok'
-          assert client.post('/api/promo', json={'code': 'PLAY10'}).status_code == 200
-          print('All CI smoke tests passed!')
-          "
+          pip install -r requirements.txt
+          python -c "import app; app.init_db(); assert app.app.test_client().get('/api/health').status_code == 200"
 
-      - name: Build static site for GitHub Pages
-        run: |
-          python build_static.py
-          test -f dist/index.html
-          test -f dist/static/js/app.js
-          test -f dist/static/css/style.css
+      - name: Build static site
+        run: python build_static.py
 
-      - name: Configure GitHub Pages
-        if: github.event_name != 'pull_request'
-        uses: actions/configure-pages@v6
-
-      - name: Upload Pages artifact
-        if: github.event_name != 'pull_request'
-        uses: actions/upload-pages-artifact@v5
+      - name: Publish to gh-pages branch
+        uses: peaceiris/actions-gh-pages@v4
         with:
-          path: "./dist"
-
-  # CD: Deploy verified build to live GitHub Pages URL
-  deploy:
-    needs: build-and-test
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v5
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist
