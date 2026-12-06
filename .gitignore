@@ -1,0 +1,7 @@
+venv/
+__pycache__/
+*.pyc
+novaplay.db
+dist/
+.DS_Store
+setup_project.py

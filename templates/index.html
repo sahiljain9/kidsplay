@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NovaPlay Arena — VR Games, Trampoline Park, Kids Playzone & Parties</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="static/css/style.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#top" class="brand">
+        <span class="brand-icon">🚀</span>
+        <div>
+          <span class="brand-name">NovaPlay</span>
+          <span class="brand-sub">VR & KIDS ARENA</span>
+        </div>
+      </a>
+
+      <nav class="nav-links">
+        <a href="#explorer-3d">3D Worlds</a>
+        <a href="#attractions">Games</a>
+        <a href="#tickets">Tickets</a>
+        <a href="#parties">Parties</a>
+        <a href="#events">Events</a>
+        <a href="#cafe">Café</a>
+        <a href="#waiver">Waiver</a>
+      </nav>
+
+      <div class="nav-actions">
+        <span class="status-pill" id="backendStatus">● Open 9AM–10PM</span>
+        <button class="btn btn-outline btn-sm" id="openBookingsBtn">
+          🎟️ Passes <span class="badge" id="bookingsCount">0</span>
+        </button>
+        <button class="btn btn-primary btn-sm" id="openCartBtn">
+          🛒 Cart <span class="badge badge-dark" id="cartCount">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero" id="top">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <span class="pill-tag">⚡ 3D Interactive Indoor Park • VR • Trampolines • Racing</span>
+        <h1>Jump, Drift & Play in <span class="gradient-text">Next-Gen 3D Worlds</span></h1>
+        <p>
+          Book VR combat arenas, SkyBounce trampoline parks, Turbo Drift kids go-karts, neon bumper cars,
+          birthday parties, and live weekend events — all with instant QR entry passes.
+        </p>
+        <div class="hero-cta">
+          <a href="#explorer-3d" class="btn btn-primary btn-lg">Explore Live 3D Park</a>
+          <a href="#tickets" class="btn btn-glass btn-lg">Book Tickets Now</a>
+        </div>
+        <div class="hero-stats">
+          <div><strong>14+</strong><span>Attractions</span></div>
+          <div><strong>6 Live</strong><span>3D Zones</span></div>
+          <div><strong>4.9★</strong><span>Family Rated</span></div>
+        </div>
+      </div>
+
+      <div class="glass-card quick-book">
+        <h3>⚡ Quick Session Finder</h3>
+        <p class="muted">Check live availability & jump straight to passes</p>
+        <div class="form-group">
+          <label for="quickDate">Visit Date</label>
+          <input type="date" id="quickDate" />
+        </div>
+        <div class="form-group">
+          <label for="quickZone">Favorite Zone</label>
+          <select id="quickZone">
+            <option value="all-access">Mega All-Access VIP (€35)</option>
+            <option value="trampoline">SkyBounce Trampoline + Ninja (€22)</option>
+            <option value="vr">Cyber VR Gaming Arena (€26)</option>
+            <option value="kids">Kids Playzone & Car Track (€18)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="quickGuests">Players</label>
+          <input type="number" id="quickGuests" min="1" max="20" value="2" />
+        </div>
+        <button class="btn btn-primary btn-block" id="quickBookBtn">Check Live Slots →</button>
+        <p class="promo-hint">Use promo code <strong>PLAY10</strong> or <strong>KIDS15</strong> at checkout!</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="explorer-3d">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">INTERACTIVE WEBGL PREVIEW</span>
+          <h2>Explore 6 Animated 3D Play Zones</h2>
+          <p class="muted">Drag to rotate 360°, zoom in, and switch between live 3D arena worlds.</p>
+        </div>
+        <div class="scene-controls">
+          <button class="btn btn-glass btn-sm" id="zoomInBtn">＋ Zoom</button>
+          <button class="btn btn-glass btn-sm" id="zoomOutBtn">－ Zoom</button>
+          <button class="btn btn-glass btn-sm" id="toggleRotateBtn">⟳ Auto-Rotate: ON</button>
+        </div>
+      </div>
+
+      <div class="scene-tabs" id="sceneTabs">
+        <button class="scene-tab active" data-scene="trampoline">🤸 Trampoline Park</button>
+        <button class="scene-tab" data-scene="racing">🏎️ Turbo Drift Cars</button>
+        <button class="scene-tab" data-scene="bumper">🚗 Neon Bumper Cars</button>
+        <button class="scene-tab" data-scene="ninja">🧗 Ninja & Mega Slides</button>
+        <button class="scene-tab" data-scene="vr">🥽 Cyber VR Coaster</button>
+        <button class="scene-tab" data-scene="ballpit">🏰 Rainbow Ball Pit</button>
+      </div>
+
+      <div class="viewport-wrapper glass-card">
+        <canvas id="threeCanvas"></canvas>
+        <div class="viewport-overlay">
+          <div>
+            <span class="zone-badge" id="sceneBadge">TRAMPOLINE ZONE</span>
+            <h3 id="sceneTitle">SkyBounce Trampoline Park</h3>
+            <p id="sceneDesc">40 interconnected neon trampolines, slam-dunk hoops & airbag jump tower.</p>
+          </div>
+          <button class="btn btn-primary" id="bookActiveZoneBtn">Book This Zone — €22</button>
+        </div>
+        <div class="drag-hint">🖱️ Drag to orbit 360°</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="attractions">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">GAMES & PLAYZONES</span>
+          <h2>Attractions for Every Age</h2>
+        </div>
+        <div class="filter-bar" id="attractionFilters">
+          <button class="filter-btn active" data-filter="all">All Games</button>
+          <button class="filter-btn" data-filter="trampoline">Trampoline & Ninja</button>
+          <button class="filter-btn" data-filter="cars">Car & Racing</button>
+          <button class="filter-btn" data-filter="vr">VR Arena</button>
+          <button class="filter-btn" data-filter="kids">Kids Playzone</button>
+        </div>
+      </div>
+
+      <div class="cards-grid" id="attractionsGrid"></div>
+    </div>
+  </section>
+
+  <section class="section" id="tickets">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">INSTANT QR ENTRY</span>
+          <h2>Build Your Play Passes</h2>
+        </div>
+      </div>
+
+      <div class="tickets-layout">
+        <div class="glass-card">
+          <h3>1. Pick Date & Time Slot</h3>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="ticketDate">Play Date</label>
+              <input type="date" id="ticketDate" />
+            </div>
+          </div>
+          <label class="sub-label">Available Time Slots</label>
+          <div class="slot-grid" id="timeSlots"></div>
+
+          <h3 class="mt-24">2. Choose Passes</h3>
+          <div class="pass-list" id="passList"></div>
+
+          <h3 class="mt-24">3. Optional Add-Ons</h3>
+          <div class="addon-grid" id="addonList"></div>
+        </div>
+
+        <aside class="glass-card ticket-summary">
+          <h3>Live Pass Summary</h3>
+          <div class="summary-meta">
+            <div><span>Date:</span> <strong id="sumDate">—</strong></div>
+            <div><span>Time Slot:</span> <strong id="sumSlot">12:00 PM</strong></div>
+          </div>
+          <div id="sumItems" class="summary-items">
+            <p class="muted">Select passes on the left to build your booking.</p>
+          </div>
+          <div class="summary-total">
+            <span>Estimated Total</span>
+            <strong id="sumTotal">€0.00</strong>
+          </div>
+          <button class="btn btn-primary btn-block btn-lg" id="addTicketsToCartBtn">
+            Add Passes to Cart
+          </button>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="parties">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">VIP CELEBRATIONS</span>
+          <h2>Birthday Party Packages</h2>
+          <p class="muted">Private party rooms, dedicated host, pizza & drinks, plus customizable 30% deposit booking.</p>
+        </div>
+      </div>
+
+      <div class="party-grid" id="partyGrid"></div>
+    </div>
+  </section>
+
+  <section class="section" id="events">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">WEEKLY TOURNAMENTS & NIGHTS</span>
+          <h2>Upcoming Events & Camps</h2>
+        </div>
+      </div>
+      <div class="cards-grid" id="eventsGrid"></div>
+    </div>
+  </section>
+
+  <section class="section" id="cafe">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">SKIP THE QUEUE</span>
+          <h2>NovaCafé Pre-Order</h2>
+          <p class="muted">Order fresh pizzas, kids boxes & coffee ahead so it's hot when you arrive.</p>
+        </div>
+      </div>
+      <div class="cards-grid cafe-grid" id="cafeGrid"></div>
+    </div>
+  </section>
+
+  <section class="section" id="waiver">
+    <div class="container waiver-grid">
+      <div>
+        <span class="eyebrow">FAST CHECK-IN</span>
+        <h2>Digital Safety Waiver</h2>
+        <p class="muted">
+          Sign once before arriving to breeze past the front desk. Required for trampoline, ninja course,
+          karting, and VR zones.
+        </p>
+        <ul class="check-list">
+          <li>✓ Grip socks required in Trampoline & Ninja zones</li>
+          <li>✓ Closed-toe shoes required for Turbo Drift & Bumper Cars</li>
+          <li>✓ Instant waiver confirmation saved to your booking</li>
+        </ul>
+      </div>
+
+      <form class="glass-card" id="waiverForm">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="parentName">Parent / Guardian Full Name</label>
+            <input type="text" id="parentName" required placeholder="e.g. Sarah Murphy" />
+          </div>
+          <div class="form-group">
+            <label for="parentEmail">Email Address</label>
+            <input type="email" id="parentEmail" required placeholder="sarah@example.com" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="childrenNames">Player / Child Name(s) & Ages</label>
+          <input type="text" id="childrenNames" required placeholder="e.g. Leo (8), Maya (6)" />
+        </div>
+
+        <div class="form-group">
+          <div class="sig-header">
+            <label>Digital Signature (Draw below)</label>
+            <button type="button" class="link-btn" id="clearSigBtn">Clear Signature</button>
+          </div>
+          <canvas id="signatureCanvas" width="520" height="140"></canvas>
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="waiverAgree" required />
+          <span>I confirm I am the parent/legal guardian and agree to NovaPlay Arena safety rules.</span>
+        </label>
+
+        <button type="submit" class="btn btn-primary btn-block">Sign & Save Waiver</button>
+        <div id="waiverSuccess" class="success-banner hidden"></div>
+      </form>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <h3>🚀 NovaPlay Arena & Playzone</h3>
+        <p class="muted">Unit 12, Innovation Park • Open Daily 9:00 AM – 10:00 PM</p>
+      </div>
+      <div class="muted">Demo Promo Codes: <strong>PLAY10</strong> (10% Off) • <strong>KIDS15</strong> (15% Off)</div>
+    </div>
+  </footer>
+
+  <div class="modal-backdrop hidden" id="partyModal">
+    <div class="modal glass-card">
+      <div class="modal-head">
+        <h3 id="partyModalTitle">Customize Your Party</h3>
+        <button class="icon-close" data-close="partyModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="partyDate">Party Date</label>
+          <input type="date" id="partyDate" />
+        </div>
+        <div class="form-group">
+          <label>Number of Kids: <strong id="partyKidsLabel">12 kids</strong></label>
+          <input type="range" id="partyKidsRange" min="10" max="30" value="12" />
+        </div>
+        <div class="form-group">
+          <label for="partyTheme">Party Room Theme</label>
+          <select id="partyTheme">
+            <option value="Turbo Grand Prix Racing">🏎️ Turbo Grand Prix Racing</option>
+            <option value="Neon Glow Galaxy">✨ Neon Glow Galaxy</option>
+            <option value="Cyber VR Esports">🥽 Cyber VR Esports</option>
+            <option value="Rainbow Superhero Castle">🏰 Rainbow Superhero Castle</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="partyPaymentType">Payment Option</label>
+          <select id="partyPaymentType">
+            <option value="deposit">Pay 30% Deposit Now (Balance on Party Day)</option>
+            <option value="full">Pay Full Amount Now</option>
+          </select>
+        </div>
+        <div class="party-price-box">
+          <span>Amount Due Now</span>
+          <strong id="partyTotalPrice">€0.00</strong>
+        </div>
+        <button class="btn btn-primary btn-block" id="confirmPartyBtn">Add Party Package to Cart</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="drawer-backdrop hidden" id="cartDrawer">
+    <aside class="drawer">
+      <div class="modal-head">
+        <h3>🛒 Your Booking Cart</h3>
+        <button class="icon-close" data-close="cartDrawer">✕</button>
+      </div>
+      <div class="drawer-items" id="cartItems"></div>
+      <div class="drawer-footer">
+        <div class="promo-row">
+          <input type="text" id="promoInput" placeholder="Promo code (PLAY10 / KIDS15)" />
+          <button class="btn btn-outline btn-sm" id="applyPromoBtn">Apply</button>
+        </div>
+        <p id="promoMsg" class="promo-msg"></p>
+        <div class="totals-row"><span>Subtotal</span><span id="cartSubtotal">€0.00</span></div>
+        <div class="totals-row discount-row hidden" id="discountRow">
+          <span>Discount</span><span id="cartDiscount">-€0.00</span>
+        </div>
+        <div class="totals-row grand-total"><span>Total</span><strong id="cartTotal">€0.00</strong></div>
+        <button class="btn btn-primary btn-block btn-lg" id="proceedCheckoutBtn">Proceed to Payment</button>
+      </div>
+    </aside>
+  </div>
+
+  <div class="modal-backdrop hidden" id="checkoutModal">
+    <div class="modal glass-card">
+      <div class="modal-head">
+        <h3 id="checkoutTitle">💳 Secure Checkout</h3>
+        <button class="icon-close" data-close="checkoutModal">✕</button>
+      </div>
+
+      <form id="checkoutForm" class="modal-body">
+        <div class="form-group">
+          <label for="custName">Full Name</label>
+          <input type="text" id="custName" required placeholder="Alex Byrne" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="custEmail">Email for QR Pass</label>
+            <input type="email" id="custEmail" required placeholder="alex@example.com" />
+          </div>
+          <div class="form-group">
+            <label for="custPhone">Phone Number</label>
+            <input type="tel" id="custPhone" placeholder="+353 87 000 0000" />
+          </div>
+        </div>
+
+        <label class="sub-label">Payment Method</label>
+        <div class="pay-methods" id="payMethods">
+          <button type="button" class="pay-chip active" data-method="Card">💳 Card</button>
+          <button type="button" class="pay-chip" data-method="Apple Pay"> Apple Pay</button>
+          <button type="button" class="pay-chip" data-method="Google Pay">G Pay</button>
+          <button type="button" class="pay-chip" data-method="Revolut Pay">R Revolut</button>
+        </div>
+
+        <div id="cardFields" class="card-fields">
+          <div class="form-group">
+            <label>Demo Card Number</label>
+            <input type="text" value="4242 •••• •••• 4242" />
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Expiry</label><input type="text" value="09/29" /></div>
+            <div class="form-group"><label>CVC</label><input type="text" value="842" /></div>
+          </div>
+        </div>
+
+        <div class="party-price-box">
+          <span>Total to Pay</span>
+          <strong id="checkoutTotal">€0.00</strong>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block btn-lg">Pay & Generate QR Pass</button>
+      </form>
+
+      <div id="qrSuccessView" class="modal-body qr-view hidden">
+        <span class="zone-badge">BOOKING CONFIRMED</span>
+        <h3 id="qrBookingRef">NP-000000</h3>
+        <p class="muted" id="qrBookingMeta">Scan at NovaPlay reception for instant entry</p>
+        <canvas id="qrCanvas" width="180" height="180"></canvas>
+        <button class="btn btn-primary btn-block" data-close="checkoutModal">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="bookingsModal">
+    <div class="modal glass-card modal-wide">
+      <div class="modal-head">
+        <h3>🎟️ My Confirmed Passes & Bookings</h3>
+        <button class="icon-close" data-close="bookingsModal">✕</button>
+      </div>
+      <div class="modal-body" id="bookingsList"></div>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="static/js/app.js"></script>
+</body>
+</html>
