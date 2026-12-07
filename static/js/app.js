@@ -145,17 +145,17 @@ function initThree() {
   renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0x070b1a, 0.025);
+  scene.fog = new THREE.FogExp2(0x09090b, 0.025);
 
   camera = new THREE.PerspectiveCamera(48, canvas.clientWidth / canvas.clientHeight, 0.1, 100);
 
   scene.add(new THREE.AmbientLight(0xffffff, 0.7));
 
-  const dir = new THREE.DirectionalLight(0x00e5ff, 1.1);
+  const dir = new THREE.DirectionalLight(0xfff1cc, 1.2);
   dir.position.set(10, 18, 10);
   scene.add(dir);
 
-  const pinkLight = new THREE.PointLight(0xff3cac, 1.4, 30);
+  const pinkLight = new THREE.PointLight(0xd4af37, 1.3, 30);
   pinkLight.position.set(-8, 8, -6);
   scene.add(pinkLight);
 
@@ -198,7 +198,7 @@ function clearWorld() {
   animObjects = [];
 }
 
-function makeFloor(color = 0x101938) {
+function makeFloor(color = 0x141418) {
   const floor = new THREE.Mesh(
     new THREE.CylinderGeometry(11, 11.5, 0.5, 48),
     new THREE.MeshStandardMaterial({ color, roughness: 0.45, metalness: 0.25 })
@@ -206,7 +206,7 @@ function makeFloor(color = 0x101938) {
   floor.position.y = -0.25;
   worldGroup.add(floor);
 
-  const grid = new THREE.GridHelper(18, 18, 0x00e5ff, 0x1e2c5c);
+  const grid = new THREE.GridHelper(18, 18, 0xd4af37, 0x27272a);
   grid.position.y = 0.02;
   worldGroup.add(grid);
 }
